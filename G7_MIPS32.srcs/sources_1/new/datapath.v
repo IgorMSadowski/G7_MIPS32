@@ -145,6 +145,8 @@ module datapath(
 
     assign _wa = i_reg_dst ? i_instr[15:11] : i_instr[20:16];  // rd or rt
     assign _wa_final = i_link_to_ra ? 5'd31 : _wa;            // JAL writes $ra.
+    
+    
     assign _ret_addr = _pc4;                                 // JAL and JALR link value
     assign _alu_mem = i_mem_to_reg ? i_rdata : o_alu_out;
     assign _wb = i_link ? _ret_addr : _alu_mem;

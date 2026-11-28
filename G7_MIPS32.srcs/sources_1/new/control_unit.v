@@ -111,6 +111,7 @@ module control_unit(
     assign o_load_issue = _run && _stall;
     assign o_commit = _run && _rom_ready && !_stall;
     assign o_imem_en = _run && (!_rom_ready || o_commit);
+    
     assign o_rf_we = o_commit && reg_write_request;
     assign o_mem_write = o_commit && mem_write_request;
 
