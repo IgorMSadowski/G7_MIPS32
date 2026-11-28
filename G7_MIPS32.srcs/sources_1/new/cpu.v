@@ -52,8 +52,9 @@ module cpu(
     wire        _alu_a_shamt;
     wire [3:0]  _alu_ctrl;
     wire [1:0]  _pc_sel;
-    wire [31:0] _rs_value;
-    wire        _equal;
+    wire        _branch;
+    wire [3:0]  _branch_cond;
+    wire        _branch_taken;
     wire        _commit;
 
     // Instruction field extraction
@@ -74,8 +75,9 @@ module cpu(
         .i_shamt(_shamt),
         .i_funct(_funct),
 
-        .i_rs_value(_rs_value),
-        .i_equal(_equal),
+        .i_branch_taken(_branch_taken),
+        .o_branch(_branch),
+        .o_branch_cond(_branch_cond),
 
         .o_alu_a_shamt(_alu_a_shamt),
         .o_alu_src(_alu_src),
@@ -112,6 +114,9 @@ module cpu(
         .i_link_to_ra(_link_to_ra),
         .i_rf_we(_rf_we),
 
+        .i_branch(_branch),
+        .i_branch_cond(_branch_cond),
+
         .i_pc_sel(_pc_sel),
         .i_commit(_commit),
 
@@ -123,8 +128,7 @@ module cpu(
         .o_alu_out(o_alu_out),
         .o_wdata(o_wdata),
 
-        .o_rs_value(_rs_value),
-        .o_equal(_equal),
+        .o_branch_taken(_branch_taken),
 
         .o_irq_ack(o_irq_ack),
         .o_irq_return(o_irq_return),

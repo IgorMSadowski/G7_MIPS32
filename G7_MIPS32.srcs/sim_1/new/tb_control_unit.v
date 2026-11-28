@@ -6,8 +6,7 @@ module tb_control_unit;
     reg clk = 1'b0;
     reg rst = 1'b1;
     reg en = 1'b0;
-    reg [31:0] rs_value = 32'b0;
-    reg equal = 1'b0;
+    reg branch_taken = 1'b0;
     reg [5:0] op = 0, funct = 0;
     reg [4:0] rs = 0, rt = 0, shamt = 0;
     wire reg_dst, alu_src, mem_to_reg, reg_write, mem_read, mem_write;
@@ -26,19 +25,38 @@ module tb_control_unit;
     always #10 clk = ~clk;
 
     control_unit dut (
-        .i_clk(clk), .i_rst(rst), .i_en(en),
-        .i_rs_value(rs_value), .i_equal(equal),
-        .i_op(op), .i_funct(funct), .i_rs(rs), .i_rt(rt), .i_shamt(shamt),
-        .o_reg_dst(reg_dst), .o_alu_src(alu_src),
-        .o_mem_to_reg(mem_to_reg), .o_reg_write(reg_write),
-        .o_mem_read(mem_read), .o_mem_write(mem_write),
-        .o_branch(branch), .o_branch_cond(branch_cond),
-        .o_jump(jump), .o_jump_reg(jump_reg), .o_link(link),
-        .o_alu_ctrl(alu_ctrl), .o_alu_a_shamt(alu_a_shamt),
-        .o_link_to_ra(link_to_ra), .o_pc_sel(pc_sel),
-        .o_rf_we(rf_we), .o_load_issue(load_issue),
-        .o_store_commit(store_commit), .o_imem_en(imem_en), .o_commit(commit)
+        .i_clk(clk),
+        .i_rst(rst),
+        .i_en(en),
+        .i_op(op),
+        .i_rs(rs),
+        .i_rt(rt),
+        .i_shamt(shamt),
+        .i_funct(funct),
+        .i_branch_taken(branch_taken),
+        .o_branch(branch),
+        .o_branch_cond(branch_cond),
+        .o_alu_a_shamt(alu_a_shamt),
+        .o_alu_src(alu_src),
+        .o_alu_ctrl(alu_ctrl),
+        .o_reg_dst(reg_dst),
+        .o_mem_to_reg(mem_to_reg),
+        .o_link(link),
+        .o_link_to_ra(link_to_ra),
+        .o_rf_we(rf_we),
+        .o_pc_sel(pc_sel),
+        .o_commit(commit),
+        .o_imem_en(imem_en),
+        .o_load_issue(load_issue),
+        .o_mem_write(store_commit)
     );
+
+    // Observe the decoder requests before they are gated by commit.
+    assign reg_write = dut.reg_write_request;
+    assign mem_read = dut.mem_read_request;
+    assign mem_write = dut.mem_write_request;
+    assign jump = dut.jump;
+    assign jump_reg = dut.jump_reg;
 
     // Show the ALU operation, branch condition and source of the register write data.
     always @(*) begin
@@ -229,16 +247,16 @@ module tb_control_unit;
         test_controls(mem_write == 1 && mem_read == 0 && reg_write == 0 && alu_src == 1 && alu_ctrl == 0);
         @(posedge clk); #1;
 
-        // BEQ selects the equality condition. The datapath compares rs and rt.
+        // BEQ selects the equality condition. Drive the result returned by the datapath.
         instruction = "BEQ                             ";
         op = 6'h04; funct = 6'h00; rs = 5'd0; rt = 5'd0; shamt = 5'd0;
-        equal = 1'b1;
+        branch_taken = 1'b1;
         #1;
         test_controls(branch == 1 && branch_cond == 0 && alu_ctrl == 1 && alu_src == 0 && reg_write == 0 && mem_write == 0 && mem_read == 0 && jump == 0);
         // Check only that the CU's PC-select output receives a taken result.
         // Detailed condition behavior remains covered by tb_bdu.
         test_controls(pc_sel == 2'd1);
-        equal = 1'b0;
+        branch_taken = 1'b0;
         #1;
         test_controls(pc_sel == 2'd0);
         @(posedge clk); #1;

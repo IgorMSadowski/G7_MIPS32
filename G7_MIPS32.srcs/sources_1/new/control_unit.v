@@ -64,9 +64,10 @@ module control_unit(
     input  wire [4:0]  i_shamt,
     input  wire [5:0]  i_funct,
 
-    // Branch feedback from the datapath
-    input  wire [31:0] i_rs_value,    // Value used by branches against zero
-    input  wire        i_equal,       // rs == rt for BEQ and BNE
+    // Branch controls and datapath decision
+    input  wire        i_branch_taken,
+    output reg         o_branch,
+    output reg  [3:0]  o_branch_cond,
 
     // ALU operand and operation selects
     output wire        o_alu_a_shamt, // ALU A: 0 = rs value, 1 = shamt
@@ -94,8 +95,6 @@ module control_unit(
     reg reg_write_request;
     reg mem_read_request;
     reg mem_write_request;
-    reg branch;
-    reg [3:0] branch_cond;
     reg jump;
     reg jump_reg;
 
@@ -104,7 +103,6 @@ module control_unit(
     reg _load_pending;  // Set after the LW read so it can write back next cycle
 
     // Branch result and cycle conditions
-    wire _branch_taken; // The BDU comparison passed for the current branch
     wire _run = i_en && !i_rst;
     wire _stall = _rom_ready && mem_read_request && !_load_pending; // First cycle of LW
 
@@ -118,19 +116,8 @@ module control_unit(
     assign o_alu_a_shamt = (o_alu_ctrl == 4'b0101) || (o_alu_ctrl == 4'b0110) || (o_alu_ctrl == 4'b1000);
                           
     assign o_link_to_ra = o_link && !jump_reg;
-    assign o_pc_sel = jump ? (jump_reg ? 2'd3 : 2'd2) : _branch_taken ? 2'd1 : 2'd0;
+    assign o_pc_sel = jump ? (jump_reg ? 2'd3 : 2'd2) : i_branch_taken ? 2'd1 : 2'd0;
 
-
-    // Branch decision unit instantiation
-    bdu branch_decision_unit(
-        .i_branch(branch),
-        .i_branch_cond(branch_cond),
-
-        .i_rs(i_rs_value),
-        .i_equal(i_equal),
-
-        .o_branch_taken(_branch_taken)
-    );
 
     //update the _rom_ready and _load_pending flags on each clock cycle
     always @(posedge i_clk) begin
@@ -151,11 +138,11 @@ module control_unit(
         reg_write_request = 1'b0; // decoded register write
         mem_read_request = 1'b0; // decoded load request
         mem_write_request = 1'b0; // Decoded store request
-        branch      = 1'b0;   // branch instruction flag
+        o_branch      = 1'b0;   // branch instruction flag
         jump        = 1'b0;   // jump instruction flag
         jump_reg    = 1'b0;   // register-target jump flag
         o_link        = 1'b0;   // link flag
-        branch_cond = 4'b0000; // branch condition code (4 bits)
+        o_branch_cond = 4'b0000; // branch condition code (4 bits)
         o_alu_ctrl    = 4'b0000;// alu function control (default to add)
 
         // Decode table by instruction format
@@ -215,37 +202,37 @@ module control_unit(
             // The operation is determined by the opcode, while the lower bits
             // carry the sign-extended immediate value.
             6'h04: begin    // beq   rs, rt, offset
-                branch    = 1'b1;
+                o_branch    = 1'b1;
                 o_alu_ctrl  = 4'b0001;  // ALU subtraction result for debug
-                branch_cond = 4'b0000; // branch if equal
+                o_branch_cond = 4'b0000; // branch if equal
             end
 
             6'h05: begin    // bne   rs, rt, offset
-                branch    = 1'b1;
+                o_branch    = 1'b1;
                 o_alu_ctrl  = 4'b0001;  // ALU subtraction result for debug
-                branch_cond = 4'b0001; // branch if not equal
+                o_branch_cond = 4'b0001; // branch if not equal
             end
 
             // REGIMM
             6'h01: begin    // bltz and bgez
-                branch    = 1'b1;
+                o_branch    = 1'b1;
                 case (i_rt)
-                    5'b00000: branch_cond = 4'b0010; // bltz
-                    5'b00001: branch_cond = 4'b0011; // bgez
-                    default: branch = 1'b0; // unsupported REGIMM selector: no branch
+                    5'b00000: o_branch_cond = 4'b0010; // bltz
+                    5'b00001: o_branch_cond = 4'b0011; // bgez
+                    default: o_branch = 1'b0; // unsupported REGIMM selector: no branch
                 endcase
             end
 
             6'h07: begin    // bgtz  rs, offset
-                branch    = 1'b1;
+                o_branch    = 1'b1;
                 o_alu_ctrl  = 4'b0001;  // subtract to compare rs - 0
-                branch_cond = 4'b0101; // branch if greater than zero
+                o_branch_cond = 4'b0101; // branch if greater than zero
             end
 
             6'h06: begin    // blez  rs, offset
-                branch    = 1'b1;
+                o_branch    = 1'b1;
                 o_alu_ctrl  = 4'b0001;  // subtract to compare rs - 0
-                branch_cond = 4'b0100; // branch if less than or equal to zero
+                o_branch_cond = 4'b0100; // branch if less than or equal to zero
             end
 
             6'h08: begin    // addi  rt, rs, imm

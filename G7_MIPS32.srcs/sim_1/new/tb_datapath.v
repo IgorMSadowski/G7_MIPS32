@@ -21,8 +21,9 @@ module tb_datapath;
     reg        commit = 1'b0;
 
     wire [31:0] alu_out;
-    wire [31:0] rs_value;
-    wire        equal;
+    reg branch = 1'b0;
+    reg [3:0] branch_cond = 4'd0;
+    wire branch_taken;
     wire [31:0] pc;
     wire [31:0] wdata;
 
@@ -50,6 +51,9 @@ module tb_datapath;
         .i_link_to_ra(link_to_ra),
         .i_rf_we(rf_we),
 
+        .i_branch(branch),
+        .i_branch_cond(branch_cond),
+
         .i_pc_sel(pc_sel),
         .i_commit(commit),
 
@@ -61,8 +65,7 @@ module tb_datapath;
         .o_alu_out(alu_out),
         .o_wdata(wdata),
 
-        .o_rs_value(rs_value),
-        .o_equal(equal),
+        .o_branch_taken(branch_taken),
 
         .o_irq_ack(),
         .o_irq_return(),
@@ -159,7 +162,26 @@ module tb_datapath;
         #1;
         test_result(t2_value == 20 && dut._pc_r == 12,"load write-back and PC advance occur on commit edge");
 
+        // BEQ uses the register operands. The CU would use branch_taken to select the PC.
+        set_execution_step("BEQ - equal operands");
+        rf_we = 1'b0;
+        commit = 1'b0;
+        branch = 1'b1;
+        instr = 32'h11080000;
+        #1;
+        test_result(branch_taken == 1'b1, "BEQ t0, t0 is taken");
+        @(posedge clk);
+        #1;
+
+        set_execution_step("BEQ - different operands");
+        instr = 32'h11090000;
+        #1;
+        test_result(branch_taken == 1'b0, "BEQ t0, t1 is not taken");
+        @(posedge clk);
+        #1;
+
         set_execution_step("DONE");
+        branch = 1'b0;
         rf_we = 1'b0;
         commit = 1'b0;
         #20;

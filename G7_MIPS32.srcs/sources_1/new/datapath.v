@@ -28,6 +28,10 @@ module datapath(
     input  wire        i_link_to_ra,
     input  wire        i_rf_we,
 
+    // Branch controls from the control unit
+    input  wire        i_branch,
+    input  wire [3:0]  i_branch_cond,
+
     // Program counter control
     input  wire [1:0]  i_pc_sel,
     input  wire        i_commit,
@@ -44,8 +48,7 @@ module datapath(
     output wire [31:0] o_wdata,
 
     // Branch feedback to the control unit
-    output wire [31:0] o_rs_value,
-    output wire        o_equal,
+    output wire        o_branch_taken,
 
     // Interrupt acceptance, return and saved address for MMIO reads
     output wire        o_irq_ack,
@@ -168,7 +171,15 @@ module datapath(
 
     // Store data and branch feedback
     assign o_wdata = _rd2_v;  // SW sends the rt value to the data bus.
-    assign o_rs_value = _rd1_v;
-    assign o_equal = (_rd1_v == _rd2_v);
+    // Compare the operands locally and return the branch decision to the CU.
+    wire equal = (_rd1_v == _rd2_v);
+
+    bdu branch_decision_unit(
+        .i_branch(i_branch),
+        .i_branch_cond(i_branch_cond),
+        .i_rs(_rd1_v),
+        .i_equal(equal),
+        .o_branch_taken(o_branch_taken)
+    );
 
 endmodule
