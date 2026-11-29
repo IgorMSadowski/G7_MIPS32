@@ -37,18 +37,18 @@
 //     addi $sp, $sp, -4    Allocate one word on the stack.
 //     sw   $k1, 0($sp)     Push this ISR's return address.
 //
-// Save any other registers the ISR modifies before re-enabling interrupts.
-// The CPU allows two active ISR levels. At depth 2, further requests wait
-// in pending until a level is available.
+// For nesting, save the source mask and any other registers the ISR modifies.
+// Clear this IRQ's source-enable bit before setting global enable. The mask
+// then prevents reentry until software restores it.
 //
-// Before returning, mask new IRQs and restore the registers saved by the ISR.
+// Before returning, clear global enable and restore the saved source mask
+// and registers.
 //     lw   $k1, 0($sp)     Pop this ISR's return address into $k1.
 //     addi $sp, $sp, 4     Free the stack word.
 //     jr   $k1             Jump to $k1 and finish the current IRQ level.
 //
-// On that JR's commit edge, the CPU decrements irq_depth and sends
-// i_irq_return to the controller. The controller restores global enable
-// without changing the individual source enables.
+// Software reserves JR $k1 for ISR returns. On its commit edge, the CPU sends
+// i_irq_return and the controller restores global enable.
 
 module interrupt_controller(
     // Clock and reset

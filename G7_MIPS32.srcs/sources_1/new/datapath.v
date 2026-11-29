@@ -82,19 +82,18 @@ module datapath(
                       (i_pc_sel == 2'd2) ? _jmp_tgt :
                       (i_pc_sel == 2'd1) ? _br_tgt : _pc4;
 
+
+                      
     // Present the next address to the synchronous ROM on the commit edge.
     // Before the first commit or during a stall, keep the current address.
     // IRQ entry selects the vector. Software stacks the saved addresses.
-    reg [1:0]  irq_depth;
     reg [31:0] saved_pc;
-    wire irq_active = (irq_depth != 2'd0);
 
-    // JR $k1 uses the normal jump target and also ends one IRQ level.
-    wire jr_k1 = (i_instr[31:26] == 6'h00) &&
-                 (i_instr[25:21] == 5'd27) && (i_instr[5:0] == 6'h08);
-    wire return_irq = i_commit && irq_active && jr_k1;
-    wire take_irq = !i_rst && i_commit && i_irq_request &&
-                    !return_irq && (irq_depth < 2'd2);
+    // Software reserves JR $k1 for ISR returns.
+    wire jr_k1 = (i_instr[31:26] == 6'h00) && (i_instr[25:21] == 5'd27) && (i_instr[5:0] == 6'h08);
+    wire return_irq = i_commit && jr_k1;
+    wire take_irq = !i_rst && i_commit && i_irq_request && !return_irq;
+
     wire [31:0] committed_next_pc = take_irq ? i_irq_vector : _pc_next;
 
     assign o_irq_ack = take_irq;
@@ -103,15 +102,10 @@ module datapath(
     assign o_pc = i_commit ? committed_next_pc : _pc_r;
 
     always @(posedge i_clk) begin
-        if (i_rst) begin
-            irq_depth <= 2'd0;
-            saved_pc  <= 32'b0;
-        end else if (return_irq) begin
-            irq_depth <= irq_depth - 2'd1;
-        end else if (take_irq) begin
-            irq_depth <= irq_depth + 2'd1;
-            saved_pc  <= _pc_next;  // The ISR reads this before enabling IRQs.
-        end
+        if (i_rst)
+            saved_pc <= 32'b0;
+        else if (take_irq)
+            saved_pc <= _pc_next;  // The ISR reads this before enabling IRQs.
     end
 
     always @(posedge i_clk) begin

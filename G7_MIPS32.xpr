@@ -462,11 +462,6 @@
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>
-      <File Path="$PPRDIR/Assembly/irq_program.mem">
-        <FileInfo>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
       <File Path="$PPRDIR/tb_irq_soc_behav.wcfg">
         <FileInfo>
           <Attr Name="UsedIn" Val="simulation"/>
