@@ -9,9 +9,9 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 module soc #(
-    // Board bitstream: "/home/igor/Documents/Vivado_Projects/G7_MIPS32/Assembly/soc_board_demo.mem"
-    // SoC timing test: "/home/igor/Documents/Vivado_Projects/G7_MIPS32/Assembly/soc_test.mem"
-    parameter MEM_INIT_FILE = "/home/igor/Documents/Vivado_Projects/G7_MIPS32/Assembly/soc_board_demo.mem"
+    // Board bitstream: "/home/crowma/Downloads/MIPS_SRC/G7_MIPS32/Assembly/soc_board_demo.mem"
+    // SoC timing test: "/home/crowma/Downloads/MIPS_SRC/G7_MIPS32/Assembly/soc_test.mem"
+    parameter MEM_INIT_FILE = "/home/crowma/Downloads/MIPS_SRC/G7_MIPS32/Assembly/soc_board_demo.mem"
 ) (
     // Board clock and reset
     input  wire        i_clk,         // 125 MHz board clock on K17

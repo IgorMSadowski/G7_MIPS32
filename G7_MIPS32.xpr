@@ -4,7 +4,7 @@
 <!-- Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.                   -->
 <!-- Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.   -->
 
-<Project Product="Vivado" Version="7" Minor="68" Path="/home/igor/Documents/Vivado_Projects/G7_MIPS32/G7_MIPS32.xpr">
+<Project Product="Vivado" Version="7" Minor="68" Path="/home/crowma/Downloads/MIPS_SRC/G7_MIPS32/G7_MIPS32.xpr">
   <DefaultLaunch Dir="$PRUNDIR"/>
   <Configuration>
     <Option Name="Id" Val="111ed5cde05b42dbb83859819c6440b1"/>
