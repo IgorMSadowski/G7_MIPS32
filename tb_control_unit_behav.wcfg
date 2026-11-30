@@ -11,15 +11,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="364.570 ns"></ZoomStartTime>
-      <ZoomEndTime time="612.286 ns"></ZoomEndTime>
+      <ZoomStartTime time="419.954 ns"></ZoomStartTime>
+      <ZoomEndTime time="765.347 ns"></ZoomEndTime>
       <Cursor1Time time="571.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
-      <NameColumnWidth column_width="191"></NameColumnWidth>
+      <NameColumnWidth column_width="187"></NameColumnWidth>
       <ValueColumnWidth column_width="66"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="31" />
+   <WVObjectSize size="30" />
    <wvobject fp_name="divider_control_basic_1" type="divider">
       <obj_property name="label">CLOCK RESET</obj_property>
       <obj_property name="DisplayName">label</obj_property>
@@ -144,8 +144,10 @@
       <obj_property name="ObjectShortName">commit</obj_property>
    </wvobject>
    <wvobject type="logic" fp_name="/tb_control_unit/store_commit">
+      <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">store_commit</obj_property>
       <obj_property name="ObjectShortName">store_commit</obj_property>
+      <obj_property name="label">Memory Write</obj_property>
    </wvobject>
    <wvobject fp_name="divider_control_basic_4" type="divider">
       <obj_property name="label">MEMORY CONTROL</obj_property>
@@ -157,13 +159,6 @@
       <obj_property name="ElementShortName">mem_read</obj_property>
       <obj_property name="ObjectShortName">mem_read</obj_property>
       <obj_property name="label">Memory Read</obj_property>
-      <obj_property name="Radix">BINARYRADIX</obj_property>
-   </wvobject>
-   <wvobject type="logic" fp_name="/tb_control_unit/mem_write_request">
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">mem_write_request</obj_property>
-      <obj_property name="ObjectShortName">mem_write_request</obj_property>
-      <obj_property name="label">Memory Write Request</obj_property>
       <obj_property name="Radix">BINARYRADIX</obj_property>
    </wvobject>
    <wvobject fp_name="divider_control_basic_5" type="divider">

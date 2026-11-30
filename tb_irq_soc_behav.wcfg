@@ -11,28 +11,28 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="0.000 ns" />
-      <ZoomEndTime time="136.000 ns" />
-      <Cursor1Time time="0.000 ns" />
+      <ZoomStartTime time="0.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="131.001 ns"></ZoomEndTime>
+      <Cursor1Time time="131.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
-      <NameColumnWidth column_width="235" />
-      <ValueColumnWidth column_width="142" />
+      <NameColumnWidth column_width="235"></NameColumnWidth>
+      <ValueColumnWidth column_width="138"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="22" />
+   <WVObjectSize size="19" />
    <wvobject fp_name="divider_irq_0" type="divider">
       <obj_property name="label">CLOCK AND RESET</obj_property>
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="BkColor">#E0FFFF</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/clk" type="logic">
+   <wvobject type="logic" fp_name="/tb_irq_soc/clk">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">clk</obj_property>
       <obj_property name="ObjectShortName">clk</obj_property>
       <obj_property name="label">Clock (50 MHz)</obj_property>
       <obj_property name="Radix">BINARYRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/rst" type="logic">
+   <wvobject type="logic" fp_name="/tb_irq_soc/rst">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">rst</obj_property>
       <obj_property name="ObjectShortName">rst</obj_property>
@@ -44,56 +44,56 @@
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="BkColor">#E0FFFF</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/events" type="array">
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">events[3:0]</obj_property>
-      <obj_property name="ObjectShortName">events[3:0]</obj_property>
-      <obj_property name="label">IRQ Events</obj_property>
-      <obj_property name="Radix">BINARYRADIX</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_irq_soc/dut/source_enable" type="array">
+   <wvobject type="array" fp_name="/tb_irq_soc/dut/source_enable">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">source_enable[3:0]</obj_property>
       <obj_property name="ObjectShortName">source_enable[3:0]</obj_property>
       <obj_property name="label">Enabled Sources</obj_property>
       <obj_property name="Radix">BINARYRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/dut/pending" type="array">
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">pending[3:0]</obj_property>
-      <obj_property name="ObjectShortName">pending[3:0]</obj_property>
-      <obj_property name="label">Pending IRQs</obj_property>
-      <obj_property name="Radix">BINARYRADIX</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_irq_soc/dut/global_enable" type="logic">
+   <wvobject type="logic" fp_name="/tb_irq_soc/dut/global_enable">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">global_enable</obj_property>
       <obj_property name="ObjectShortName">global_enable</obj_property>
       <obj_property name="label">Global IRQ Enable</obj_property>
       <obj_property name="Radix">BINARYRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/irq_request" type="logic">
+   <wvobject type="array" fp_name="/tb_irq_soc/events">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">events[3:0]</obj_property>
+      <obj_property name="ObjectShortName">events[3:0]</obj_property>
+      <obj_property name="label">IRQ Events</obj_property>
+      <obj_property name="Radix">BINARYRADIX</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/tb_irq_soc/dut/pending">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">pending[3:0]</obj_property>
+      <obj_property name="ObjectShortName">pending[3:0]</obj_property>
+      <obj_property name="label">Pending IRQs</obj_property>
+      <obj_property name="Radix">BINARYRADIX</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/tb_irq_soc/irq_request">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">irq_request</obj_property>
       <obj_property name="ObjectShortName">irq_request</obj_property>
       <obj_property name="label">IRQ Request</obj_property>
       <obj_property name="Radix">BINARYRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/irq_vector" type="array">
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">irq_vector[31:0]</obj_property>
-      <obj_property name="ObjectShortName">irq_vector[31:0]</obj_property>
-      <obj_property name="label">IRQ Vector</obj_property>
-      <obj_property name="Radix">HEXRADIX</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_irq_soc/irq_ack" type="logic">
+   <wvobject type="logic" fp_name="/tb_irq_soc/irq_ack">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">irq_ack</obj_property>
       <obj_property name="ObjectShortName">irq_ack</obj_property>
       <obj_property name="label">IRQ Accepted (ACK)</obj_property>
       <obj_property name="Radix">BINARYRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/irq_return" type="logic">
+   <wvobject type="array" fp_name="/tb_irq_soc/irq_vector">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">irq_vector[31:0]</obj_property>
+      <obj_property name="ObjectShortName">irq_vector[31:0]</obj_property>
+      <obj_property name="label">IRQ Vector</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/tb_irq_soc/irq_return">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">irq_return</obj_property>
       <obj_property name="ObjectShortName">irq_return</obj_property>
@@ -105,65 +105,46 @@
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="BkColor">#E0FFFF</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/offset" type="array">
+   <wvobject type="array" fp_name="/tb_irq_soc/offset">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">offset[7:0]</obj_property>
       <obj_property name="ObjectShortName">offset[7:0]</obj_property>
       <obj_property name="label">Register Byte Offset</obj_property>
       <obj_property name="Radix">HEXRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/write_enable" type="logic">
+   <wvobject type="logic" fp_name="/tb_irq_soc/write_enable">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">write_enable</obj_property>
       <obj_property name="ObjectShortName">write_enable</obj_property>
       <obj_property name="label">Write Enable</obj_property>
       <obj_property name="Radix">BINARYRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/write_data" type="array">
+   <wvobject type="array" fp_name="/tb_irq_soc/write_data">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">write_data[31:0]</obj_property>
       <obj_property name="ObjectShortName">write_data[31:0]</obj_property>
       <obj_property name="label">Write Data</obj_property>
       <obj_property name="Radix">HEXRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/read_enable" type="logic">
+   <wvobject type="logic" fp_name="/tb_irq_soc/read_enable">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">read_enable</obj_property>
       <obj_property name="ObjectShortName">read_enable</obj_property>
       <obj_property name="label">Read Enable</obj_property>
       <obj_property name="Radix">BINARYRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/return_pc" type="array">
+   <wvobject type="array" fp_name="/tb_irq_soc/return_pc">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">return_pc[31:0]</obj_property>
       <obj_property name="ObjectShortName">return_pc[31:0]</obj_property>
       <obj_property name="label">CPU Return PC Input</obj_property>
       <obj_property name="Radix">HEXRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_irq_soc/read_data" type="array">
+   <wvobject type="array" fp_name="/tb_irq_soc/read_data">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">read_data[31:0]</obj_property>
       <obj_property name="ObjectShortName">read_data[31:0]</obj_property>
       <obj_property name="label">MMIO Read Data</obj_property>
       <obj_property name="Radix">HEXRADIX</obj_property>
-   </wvobject>
-   <wvobject fp_name="divider_irq_3" type="divider">
-      <obj_property name="label">TEST RESULT</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="BkColor">#E0FFFF</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_irq_soc/checks" type="array">
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">checks</obj_property>
-      <obj_property name="ObjectShortName">checks</obj_property>
-      <obj_property name="label">Checks</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_irq_soc/errors" type="array">
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">errors</obj_property>
-      <obj_property name="ObjectShortName">errors</obj_property>
-      <obj_property name="label">Errors</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
    </wvobject>
 </wave_config>

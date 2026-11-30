@@ -54,8 +54,7 @@ module tb_irq_soc;
         // Reset clears the controller.
         @(posedge clk);
         #1;
-        test_irq(!irq_request && !dut.global_enable && dut.pending == 4'b0000,
-                 "reset clears request, global enable and pending");
+        test_irq(!irq_request && !dut.global_enable && dut.pending == 4'b0000, "reset clears request, global enable and pending");
         rst = 1'b0;
 
         // ENABLE at offset 0x00. Bit 4 enables delivery and bit 3 enables IRQ3.
@@ -64,24 +63,21 @@ module tb_irq_soc;
         @(posedge clk);
         #1;
         write_enable = 1'b0;
-        test_irq(dut.global_enable && dut.source_enable == 4'b1000,
-                 "ENABLE write enables IRQ3");
+        test_irq(dut.global_enable && dut.source_enable == 4'b1000,"ENABLE write enables IRQ3");
 
         // Send an IRQ3 event for one clock cycle.
         events = 4'b1000;
         @(posedge clk);
         #1;
         events = 4'b0000;
-        test_irq(dut.pending == 4'b1000 && irq_request && irq_vector == 32'h00000010,
-                 "IRQ3 becomes pending and requests vector 0x10");
+        test_irq(dut.pending == 4'b1000 && irq_request && irq_vector == 32'h00000010,"IRQ3 becomes pending and requests vector 0x10");
 
         // Simulate the CPU accepting the request.
         irq_ack = 1'b1;
         @(posedge clk);
         #1;
         irq_ack = 1'b0;
-        test_irq(!irq_request && !dut.global_enable && dut.pending == 4'b0000,
-                 "ACK clears IRQ3 pending and masks IRQ delivery");
+        test_irq(!irq_request && !dut.global_enable && dut.pending == 4'b0000,"ACK clears IRQ3 pending and masks IRQ delivery");
 
         // Simulate the ISR reading the return address supplied by the CPU.
         offset = 8'h08;
@@ -96,8 +92,7 @@ module tb_irq_soc;
         @(posedge clk);
         #1;
         irq_return = 1'b0;
-        test_irq(dut.global_enable && dut.source_enable == 4'b1000 && !irq_request,
-                 "return re-enables delivery and preserves the source mask");
+        test_irq(dut.global_enable && dut.source_enable == 4'b1000 && !irq_request,"return re-enables delivery and preserves the source mask");
 
         @(posedge clk);
         #1;
