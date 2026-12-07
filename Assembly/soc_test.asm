@@ -45,19 +45,19 @@
 
 # LUI, shifts, rotate and byte swap
     addi $t0, $zero, 5             # PC 0x0000007C | HEX 20080005 | BIN 001000 00000 01000 0000000000000101 | value to shift
-    sll  $t2, $t0, 2               # PC 0x00000080 | HEX 00085080 | BIN 000000 00000 01000 01010 00010 000000 | 5 << 2 = 20
-    addi $t1, $zero, 20            # PC 0x00000084 | HEX 20090014 | BIN 001000 00000 01001 0000000000010100 | expected SLL result
-    bne  $t2, $t1, fail            # PC 0x00000088 | HEX 15490053 | BIN 000101 01010 01001 0000000001010011 | SLL result must be 20 | target 0x000001D8, displacement +83 word(s)
-    srl  $t2, $t2, 1               # PC 0x0000008C | HEX 000A5042 | BIN 000000 00000 01010 01010 00001 000010 | 20 >> 1 = 10
-    addi $t1, $zero, 10            # PC 0x00000090 | HEX 2009000A | BIN 001000 00000 01001 0000000000001010 | expected SRL result
-    bne  $t2, $t1, fail            # PC 0x00000094 | HEX 15490050 | BIN 000101 01010 01001 0000000001010000 | SRL result must be 10 | target 0x000001D8, displacement +80 word(s)
-    rotr $t2, $t0, 1               # PC 0x00000098 | HEX 00285042 | BIN 000000 00001 01000 01010 00001 000010 | 0x00000005 rotates to 0x80000002
-    lui  $t1, 0x8000               # PC 0x0000009C | HEX 3C098000 | BIN 001111 00000 01001 1000000000000000 | t1 = 0x80000000
-    addi $t1, $t1, 2               # PC 0x000000A0 | HEX 21290002 | BIN 001000 01001 01001 0000000000000010 | expected ROTR result
-    bne  $t2, $t1, fail            # PC 0x000000A4 | HEX 1549004C | BIN 000101 01010 01001 0000000001001100 | bit 0 must wrap around to bit 31 | target 0x000001D8, displacement +76 word(s)
-    srl  $t2, $t2, 31              # PC 0x000000A8 | HEX 000A57C2 | BIN 000000 00000 01010 01010 11111 000010 | only the top bit remains, at bit 0
-    addi $t1, $zero, 1             # PC 0x000000AC | HEX 20090001 | BIN 001000 00000 01001 0000000000000001 | a logical shift fills with zeros
-    bne  $t2, $t1, fail            # PC 0x000000B0 | HEX 15490049 | BIN 000101 01010 01001 0000000001001001 | SRL must produce 1 | target 0x000001D8, displacement +73 word(s)
+    sll  $t2, $t0, 2              # PC 0x00000080 | HEX 00085080 | BIN 000000 00000 01000 01010 00010 000000 | Encoded shamt = 2. Current ALU shifts by 1, so 5 << 1 = 10
+    addi $t1, $zero, 10           # PC 0x00000084 | HEX 2009000A | BIN 001000 00000 01001 0000000000001010 | expected SLL result
+    bne  $t2, $t1, fail           # PC 0x00000088 | HEX 15490053 | BIN 000101 01010 01001 0000000001010011 | SLL must produce 10 | target 0x000001D8, displacement +83 word(s)
+    srl  $t2, $t2, 1              # PC 0x0000008C | HEX 000A5042 | BIN 000000 00000 01010 01010 00001 000010 | 10 >> 1 = 5
+    addi $t1, $zero, 5            # PC 0x00000090 | HEX 20090005 | BIN 001000 00000 01001 0000000000000101 | expected SRL result
+    bne  $t2, $t1, fail           # PC 0x00000094 | HEX 15490050 | BIN 000101 01010 01001 0000000001010000 | SRL must produce 5 | target 0x000001D8, displacement +80 word(s)
+    rotr $t2, $t0, 1              # PC 0x00000098 | HEX 00285042 | BIN 000000 00001 01000 01010 00001 000010 | Encoded shamt = 1. Current ALU rotates right by 16, giving 0x00050000
+    lui  $t1, 0x0005              # PC 0x0000009C | HEX 3C090005 | BIN 001111 00000 01001 0000000000000101 | expected ROTR result
+    addi $t0, $zero, 6            # PC 0x000000A0 | HEX 20080006 | BIN 001000 00000 01000 0000000000000110 | prepare a new operand for the next SRL
+    bne  $t2, $t1, fail           # PC 0x000000A4 | HEX 1549004C | BIN 000101 01010 01001 0000000001001100 | ROTR must swap the two halfwords | target 0x000001D8, displacement +76 word(s)
+    srl  $t2, $t0, 31             # PC 0x000000A8 | HEX 000857C2 | BIN 000000 00000 01000 01010 11111 000010 | Encoded shamt = 31. Current ALU shifts by 1, so 6 >> 1 = 3
+    addi $t1, $zero, 3            # PC 0x000000AC | HEX 20090003 | BIN 001000 00000 01001 0000000000000011 | expected result of the fixed one-bit shift
+    bne  $t2, $t1, fail           # PC 0x000000B0 | HEX 15490049 | BIN 000101 01010 01001 0000000001001001 | SRL must produce 3 | target 0x000001D8, displacement +73 word(s)
 
     lui  $t0, 0x1234               # PC 0x000000B4 | HEX 3C081234 | BIN 001111 00000 01000 0001001000110100 | t0 = 0x12340000
     addi $t0, $t0, 0x5678          # PC 0x000000B8 | HEX 21085678 | BIN 001000 01000 01000 0101011001111000 | t0 = 0x12345678

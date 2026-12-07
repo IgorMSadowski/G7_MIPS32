@@ -94,6 +94,137 @@ module tb_irq_soc;
         irq_return = 1'b0;
         test_irq(dut.global_enable && dut.source_enable == 4'b1000 && !irq_request,"return re-enables delivery and preserves the source mask");
 
+        // Enable all four sources. IRQ3 was checked above.
+        offset = 8'h00;
+        write_enable = 1'b1;
+        write_data = 32'h0000001F;
+        @(posedge clk);
+        #1;
+        write_enable = 1'b0;
+
+        // A single pulse on IRQ0 selects the first vector.
+        events = 4'b0001;
+        @(posedge clk);
+        #1;
+        events = 4'b0000;
+        test_irq(irq_request && irq_vector == 32'h00000004, "IRQ0 requests vector 0x04");
+        irq_ack = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_ack = 1'b0;
+        irq_return = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_return = 1'b0;
+
+        // A single pulse on IRQ1 selects the second vector.
+        events = 4'b0010;
+        @(posedge clk);
+        #1;
+        events = 4'b0000;
+        test_irq(irq_request && irq_vector == 32'h00000008, "IRQ1 requests vector 0x08");
+        irq_ack = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_ack = 1'b0;
+        irq_return = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_return = 1'b0;
+
+        // A single pulse on IRQ2 selects the third vector.
+        events = 4'b0100;
+        @(posedge clk);
+        #1;
+        events = 4'b0000;
+        test_irq(irq_request && irq_vector == 32'h0000000C, "IRQ2 requests vector 0x0C");
+        irq_ack = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_ack = 1'b0;
+        irq_return = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_return = 1'b0;
+
+        // IRQ1 wins when IRQ1 and IRQ3 arrive together. IRQ3 waits for return.
+        events = 4'b1010;
+        @(posedge clk);
+        #1;
+        events = 4'b0000;
+        test_irq(irq_request && irq_vector == 32'h00000008, "IRQ1 has priority over IRQ3");
+        irq_ack = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_ack = 1'b0;
+        test_irq(dut.pending == 4'b1000 && !irq_request, "ACK leaves only IRQ3 pending and blocks delivery");
+        irq_return = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_return = 1'b0;
+        test_irq(irq_request && irq_vector == 32'h00000010, "pending IRQ3 is delivered after return");
+        irq_ack = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_ack = 1'b0;
+        irq_return = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_return = 1'b0;
+
+        // Leave global enable on but mask IRQ2. Its event must still be readable.
+        offset = 8'h00;
+        write_enable = 1'b1;
+        write_data = 32'h0000001B;
+        @(posedge clk);
+        #1;
+        write_enable = 1'b0;
+        events = 4'b0100;
+        @(posedge clk);
+        #1;
+        events = 4'b0000;
+        test_irq(!irq_request, "a masked IRQ2 cannot request service");
+
+        offset = 8'h04;
+        read_enable = 1'b1;
+        @(posedge clk);
+        #1;
+        read_enable = 1'b0;
+        test_irq(read_data == 32'h00000004, "PENDING records the masked IRQ2 event");
+
+        offset = 8'h00;
+        write_enable = 1'b1;
+        write_data = 32'h00000004;
+        @(posedge clk);
+        #1;
+        write_enable = 1'b0;
+        @(posedge clk);
+        #1;
+        test_irq(!irq_request && dut.pending == 4'b0100, "global disable blocks the now enabled IRQ2");
+
+        write_enable = 1'b1;
+        write_data = 32'h00000014;
+        @(posedge clk);
+        #1;
+        write_enable = 1'b0;
+        @(posedge clk);
+        #1;
+        test_irq(irq_request && irq_vector == 32'h0000000C, "enabling delivery releases the pending IRQ2");
+
+        // A second IRQ2 pulse arrives on the same rising edge as ACK.
+        irq_ack = 1'b1;
+        events = 4'b0100;
+        @(posedge clk);
+        #1;
+        irq_ack = 1'b0;
+        events = 4'b0000;
+        test_irq(dut.pending == 4'b0100 && !irq_request, "ACK preserves the new IRQ2 event");
+        irq_return = 1'b1;
+        @(posedge clk);
+        #1;
+        irq_return = 1'b0;
+        test_irq(irq_request && irq_vector == 32'h0000000C, "the second IRQ2 event is delivered after return");
+
         @(posedge clk);
         #1;
         if (errors == 0)
