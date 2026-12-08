@@ -86,14 +86,12 @@ module interrupt_controller(
     reg [3:0] pending;
     reg [3:0] selected;
 
-    // A source can compete for priority only when it is pending and enabled.
     wire [3:0] eligible = pending & source_enable;
     // Offset 0x00 is ENABLE. Its bit 4 is global and bits [3:0] mask IRQ3..IRQ0.
     wire write_enable_register = i_we && (i_offset == 8'h00);
-
-    // The reduction OR is high when any eligible bit is high.
     // Pause delivery during an ENABLE write so the new mask takes effect first.
     assign o_irq_request = global_enable && !write_enable_register && (|eligible);
+    // |eligible is 1 if at least one IRQ is pending and enabled.
 
     // Pick the lowest numbered eligible source and send its ROM byte address.
     // For example, IRQ3 gives selected = 1000 and vector = 0x00000010.
@@ -134,8 +132,6 @@ module interrupt_controller(
                 source_enable <= i_wdata[3:0];
             end
 
-            // ACK wins over an ENABLE write. An ENABLE write wins over IRQ return.
-            // ACK masks IRQs on entry so the ISR can save its return address.
             if (i_irq_ack)
                 global_enable <= 1'b0;
             else if (i_irq_return && !write_enable_register)
