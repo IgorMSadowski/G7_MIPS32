@@ -19,7 +19,7 @@ module tb_i2s;
     reg right_msb = 1'b0;
     reg [15:0] left_word = 16'b0;
     reg [15:0] right_word = 16'b0;
-    reg [31:0] received_frame = 32'b0;
+    reg [15:0] channel_bits = 16'b0;
     reg [31:0] expected_frame;
     integer next_frame;
     integer frame;
@@ -105,16 +105,20 @@ module tb_i2s;
                 bit_number = 15 - (serial_bit % 16);
                 left_msb = serial_bit == 0;
                 right_msb = serial_bit == 16;
-                received_frame = {received_frame[30:0], din};
+                // Rebuild each channel from DIN, starting again at its MSB.
+                if (left_msb || right_msb)
+                    channel_bits = {15'b0, din};
+                else
+                    channel_bits = {channel_bits[14:0], din};
 
                 // LRCK switches on the LSB of the channel still being sent.
                 if (lrck !== (serial_bit >= 15 && serial_bit < 31))
                     $fatal(1, "Frame %0d, serial bit %0d: wrong LRCK", frame, serial_bit);
 
                 if (serial_bit == 15)
-                    left_word = received_frame[15:0];
+                    left_word = channel_bits;
                 if (serial_bit == 31)
-                    right_word = received_frame[15:0];
+                    right_word = channel_bits;
             end
 
             case (frame)
@@ -123,8 +127,8 @@ module tb_i2s;
                 3: expected_frame = 32'h3333_CCCC;
             endcase
 
-            if (received_frame !== expected_frame)
-                $fatal(1, "Frame %0d: expected %h, received %h", frame, expected_frame, received_frame);
+            if ({left_word, right_word} !== expected_frame)
+                $fatal(1, "Frame %0d: expected %h, received %h", frame, expected_frame, {left_word, right_word});
             $display("Frame %0d: left = %h, right = %h", frame, left_word, right_word);
         end
 

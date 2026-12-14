@@ -1,5 +1,5 @@
 # Start with SW0 and SW1 off and press BTN0 to reset. LD0 shows reset.
-# Flip SW0 for 010, then SW1 and press BTN1 for 101.
+# Flip SW0 for 010, then SW1 and press BTN1 for 101 and the three-frame I2S loop.
 # Press BTN3 for IRQ3 and 111 on LD3-LD1.
 # Release BTN1, then press it again to end the ISR. The ISR restores the previous LEDs.
 
@@ -42,8 +42,7 @@ wait_btn1:
     lw   $t3, 0($zero)        # PC 0x68: Load the stored value 5 from RAM byte address 0x00000000 into $t3.
     sw   $t3, 8($t4)          # PC 0x6C: Write the value read from RAM to the LED register at 0x10000108.
 
-done:
-    j    done                 # PC 0x70: Jump back to 0x00000070. Leave the LEDs at 101 while waiting for IRQ3.
+    j    start_i2s            # PC 0x70: Leave the LEDs at 101 and start the I2S loop at 0x000000B0.
 
 isr_btn3:
     lw   $k1, 8($t5)          # PC 0x74: Read RETURN_PC at 0x10000008 into $k1 to get the address where execution must resume.
@@ -66,3 +65,32 @@ wait_btn1_press:
     lw   $k1, 0($sp)          # PC 0xA4: Load the saved return PC from the first stack word at 0x03F8.
     addi $sp, $sp, 8          # PC 0xA8: Add 8 to $sp to release both stack words and restore it to 0x0400.
     jr   $k1                  # PC 0xAC: Jump to the address in $k1 to resume the interrupted program.
+
+start_i2s:
+    lui  $t1, 0x1111               # PC 0xB0: Put 0x1111 in the left half of frame 1.
+    addi $t1, $t1, 0x1111          # PC 0xB4: Set the right half to 0x1111. Frame 1 is 0x11111111.
+    lui  $t2, 0x2222               # PC 0xB8: Put 0x2222 in the left half of frame 2.
+    addi $t2, $t2, 0x2222          # PC 0xBC: Set the right half to 0x2222. Frame 2 is 0x22222222.
+    lui  $t3, 0x3334               # PC 0xC0: Start from 0x33340000 because ADDI sign-extends its immediate.
+    addi $t3, $t3, -0x3334         # PC 0xC4: Subtract 0x3334 to get frame 3, 0x3333CCCC.
+    sw   $t1, 0x0300($t5)          # PC 0xC8: Queue frame 1 in TX_DATA at 0x10000300 before playback starts.
+    sw   $t0, 0x0308($t5)          # PC 0xCC: Write 1 to CONTROL at 0x10000308 to start playback.
+
+wait_frame2:
+    lw   $t9, 0x0304($t5)          # PC 0xD0: Read STATUS at 0x10000304.
+    and  $t9, $t9, $t0             # PC 0xD4: Keep STATUS bit 0 using the mask 1 in $t0.
+    beq  $t9, $zero, wait_frame2   # PC 0xD8: If the slot is full, reread STATUS at PC 0xD0.
+    sw   $t2, 0x0300($t5)          # PC 0xDC: Queue frame 2 while frame 1 is being sent.
+
+wait_frame3:
+    lw   $t9, 0x0304($t5)          # PC 0xE0: Read STATUS again before writing frame 3.
+    and  $t9, $t9, $t0             # PC 0xE4: Keep STATUS bit 0.
+    beq  $t9, $zero, wait_frame3   # PC 0xE8: If the slot is full, reread STATUS at PC 0xE0.
+    sw   $t3, 0x0300($t5)          # PC 0xEC: Queue frame 3 while frame 2 is being sent.
+
+wait_frame1:
+    lw   $t9, 0x0304($t5)          # PC 0xF0: Read STATUS before repeating frame 1.
+    and  $t9, $t9, $t0             # PC 0xF4: Keep STATUS bit 0.
+    beq  $t9, $zero, wait_frame1   # PC 0xF8: If the slot is full, reread STATUS at PC 0xF0.
+    sw   $t1, 0x0300($t5)          # PC 0xFC: Queue frame 1 again while frame 3 is being sent.
+    j    wait_frame2               # PC 0x100: Repeat the three frames from PC 0xD0.

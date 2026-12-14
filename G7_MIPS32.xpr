@@ -44,7 +44,7 @@
     <Option Name="SimulatorGccVersionRiviera" Val="9.3.0"/>
     <Option Name="SimulatorGccVersionActiveHdl" Val="9.3.0"/>
     <Option Name="BoardPart" Val=""/>
-    <Option Name="ActiveSimSet" Val="soc"/>
+    <Option Name="ActiveSimSet" Val="i2s"/>
     <Option Name="DefaultLib" Val="xil_defaultlib"/>
     <Option Name="ProjectType" Val="Default"/>
     <Option Name="IPOutputRepo" Val="$PCACHEDIR/ip"/>
@@ -58,7 +58,7 @@
     <Option Name="IPUserFilesDir" Val="$PIPUSERFILESDIR"/>
     <Option Name="IPStaticSourceDir" Val="$PIPUSERFILESDIR/ipstatic"/>
     <Option Name="EnableBDX" Val="FALSE"/>
-    <Option Name="WTXSimLaunchSim" Val="309"/>
+    <Option Name="WTXSimLaunchSim" Val="313"/>
     <Option Name="WTModelSimLaunchSim" Val="0"/>
     <Option Name="WTQuestaLaunchSim" Val="0"/>
     <Option Name="WTIesLaunchSim" Val="0"/>
@@ -493,12 +493,20 @@
       </Config>
     </FileSet>
     <FileSet Name="i2s" Type="SimulationSrcs" RelSrcDir="$PSRCDIR/i2s" RelGenDir="$PGENDIR/i2s">
+      <Filter Type="Srcs"/>
       <File Path="$PSRCDIR/i2s/imports/new/tb_i2s.v">
         <FileInfo>
           <Attr Name="ImportPath" Val="$PSRCDIR/sim_1/new/tb_i2s.v"/>
           <Attr Name="ImportTime" Val="1797247433"/>
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
+      <File Path="$PSRCDIR/i2s/imports/G7_MIPS32/tb_i2s_behav.wcfg">
+        <FileInfo>
+          <Attr Name="ImportPath" Val="$PPRDIR/tb_i2s_behav.wcfg"/>
+          <Attr Name="ImportTime" Val="1797249123"/>
           <Attr Name="UsedIn" Val="simulation"/>
         </FileInfo>
       </File>

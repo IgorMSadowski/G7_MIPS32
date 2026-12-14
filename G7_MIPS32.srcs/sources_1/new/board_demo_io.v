@@ -50,9 +50,7 @@
 // 0x00000068  0x8C0B0000  lw   $t3, 0($zero)                       Load the stored value 5 from RAM byte address 0x00000000 into $t3.
 // 0x0000006C  0xAD8B0008  sw   $t3, 8($t4)                         Write the value read from RAM to the LED register at 0x10000108.
 //
-// Program ended enter loop
-// done:
-// 0x00000070  0x0800001C  j    done                                Jump back to 0x00000070. Leave the LEDs at 101 while waiting for IRQ3.
+// 0x00000070  0x0800002C  j    start_i2s                           Leave the LEDs at 101 and start the I2S loop at 0x000000B0.
 //
 // isr_btn3:
 // 0x00000074  0x8DBB0008  lw   $k1, 8($t5)                         Read RETURN_PC at 0x10000008 into $k1 to get the address where execution must resume.
@@ -75,6 +73,36 @@
 // 0x000000A4  0x8FBB0000  lw   $k1, 0($sp)                         Load the saved return PC from the first stack word at 0x03F8.
 // 0x000000A8  0x23BD0008  addi $sp, $sp, 8                         Add 8 to $sp to release both stack words and restore it to 0x0400.
 // 0x000000AC  0x03600008  jr   $k1                                 Jump to the address in $k1 to resume the interrupted program.
+
+//
+// start_i2s:
+// 0x000000B0  0x3C091111  lui  $t1, 0x1111                     Put 0x1111 in the left half of frame 1.
+// 0x000000B4  0x21291111  addi $t1, $t1, 0x1111                Set the right half to 0x1111. Frame 1 is 0x11111111.
+// 0x000000B8  0x3C0A2222  lui  $t2, 0x2222                     Put 0x2222 in the left half of frame 2.
+// 0x000000BC  0x214A2222  addi $t2, $t2, 0x2222                Set the right half to 0x2222. Frame 2 is 0x22222222.
+// 0x000000C0  0x3C0B3334  lui  $t3, 0x3334                     Start from 0x33340000 because ADDI sign-extends its immediate.
+// 0x000000C4  0x216BCCCC  addi $t3, $t3, -0x3334               Subtract 0x3334 to get frame 3, 0x3333CCCC.
+// 0x000000C8  0xADA90300  sw   $t1, 0x0300($t5)                Queue frame 1 in TX_DATA at 0x10000300 before playback starts.
+// 0x000000CC  0xADA80308  sw   $t0, 0x0308($t5)                Write 1 to CONTROL at 0x10000308 to start playback.
+//
+// wait_frame2:
+// 0x000000D0  0x8DB90304  lw   $t9, 0x0304($t5)                Read STATUS at 0x10000304.
+// 0x000000D4  0x0328C824  and  $t9, $t9, $t0                   Keep STATUS bit 0 using the mask 1 in $t0.
+// 0x000000D8  0x1320FFFD  beq  $t9, $zero, wait_frame2         If the slot is full, reread STATUS at PC 0xD0.
+// 0x000000DC  0xADAA0300  sw   $t2, 0x0300($t5)                Queue frame 2 while frame 1 is being sent.
+//
+// wait_frame3:
+// 0x000000E0  0x8DB90304  lw   $t9, 0x0304($t5)                Read STATUS again before writing frame 3.
+// 0x000000E4  0x0328C824  and  $t9, $t9, $t0                   Keep STATUS bit 0.
+// 0x000000E8  0x1320FFFD  beq  $t9, $zero, wait_frame3         If the slot is full, reread STATUS at PC 0xE0.
+// 0x000000EC  0xADAB0300  sw   $t3, 0x0300($t5)                Queue frame 3 while frame 2 is being sent.
+//
+// wait_frame1:
+// 0x000000F0  0x8DB90304  lw   $t9, 0x0304($t5)                Read STATUS before repeating frame 1.
+// 0x000000F4  0x0328C824  and  $t9, $t9, $t0                   Keep STATUS bit 0.
+// 0x000000F8  0x1320FFFD  beq  $t9, $zero, wait_frame1         If the slot is full, reread STATUS at PC 0xF0.
+// 0x000000FC  0xADA90300  sw   $t1, 0x0300($t5)                Queue frame 1 again while frame 3 is being sent.
+// 0x00000100  0x08000034  j    wait_frame2                     Repeat the three frames from PC 0xD0.
 
 module board_demo_io(
     // Clock and reset

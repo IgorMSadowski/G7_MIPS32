@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state />
+   <db_ref_list>
+      <db_ref path="tb_i2s_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tb_i2s" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000 ns" />
+      <ZoomEndTime time="64000.000 ns" />
+      <Cursor1Time time="11500.000 ns" />
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="202" />
+      <ValueColumnWidth column_width="140" />
+   </column_width_setting>
+   <WVObjectSize size="16" />
+   <wvobject fp_name="divider_serial" type="divider">
+      <obj_property name="label">I2S SERIAL OUTPUT</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="BkColor">#E0FFFF</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/bck" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">bck</obj_property>
+      <obj_property name="ObjectShortName">bck</obj_property>
+      <obj_property name="label">BCK (Bit Clock)</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/lrck" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">lrck</obj_property>
+      <obj_property name="ObjectShortName">lrck</obj_property>
+      <obj_property name="label">LRCK (0 Left / 1 Right)</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/din" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">din</obj_property>
+      <obj_property name="ObjectShortName">din</obj_property>
+      <obj_property name="label">DIN (MSB First)</obj_property>
+   </wvobject>
+   <wvobject fp_name="divider_decode" type="divider">
+      <obj_property name="label">DECODED AT BCK RISING EDGE</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="BkColor">#E0FFFF</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/frame_number" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">frame_number[1:0]</obj_property>
+      <obj_property name="ObjectShortName">frame_number[1:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+      <obj_property name="label">Frame</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/left_msb" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">left_msb</obj_property>
+      <obj_property name="ObjectShortName">left_msb</obj_property>
+      <obj_property name="label">Left MSB Sampled</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/right_msb" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">right_msb</obj_property>
+      <obj_property name="ObjectShortName">right_msb</obj_property>
+      <obj_property name="label">Right MSB Sampled</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/bit_number" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">bit_number[3:0]</obj_property>
+      <obj_property name="ObjectShortName">bit_number[3:0]</obj_property>
+      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+      <obj_property name="label">Channel Bit (15 to 0)</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/left_word" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">left_word[15:0]</obj_property>
+      <obj_property name="ObjectShortName">left_word[15:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+      <obj_property name="label">Left Word</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/right_word" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">right_word[15:0]</obj_property>
+      <obj_property name="ObjectShortName">right_word[15:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+      <obj_property name="label">Right Word</obj_property>
+   </wvobject>
+   <wvobject fp_name="divider_writes" type="divider">
+      <obj_property name="label">CPU REGISTER ACCESSES</obj_property>
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="BkColor">#E0FFFF</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/clk" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+      <obj_property name="label">SoC Clock</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/rst" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+      <obj_property name="label">Reset</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/offset" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">offset[7:0]</obj_property>
+      <obj_property name="ObjectShortName">offset[7:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+      <obj_property name="label">Register Byte Offset</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/read_enable" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">read_enable</obj_property>
+      <obj_property name="ObjectShortName">read_enable</obj_property>
+      <obj_property name="label">STATUS Read Enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/status_ready" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">status_ready</obj_property>
+      <obj_property name="ObjectShortName">status_ready</obj_property>
+      <obj_property name="label">STATUS[0] Read Reply</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/write_enable" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">write_enable</obj_property>
+      <obj_property name="ObjectShortName">write_enable</obj_property>
+      <obj_property name="label">Write Enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/write_data" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">write_data[31:0]</obj_property>
+      <obj_property name="ObjectShortName">write_data[31:0]</obj_property>
+      <obj_property name="Radix">HEXRADIX</obj_property>
+      <obj_property name="label">Write Data (Frame or Control)</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/dut/sample_pending" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">sample_pending</obj_property>
+      <obj_property name="ObjectShortName">sample_pending</obj_property>
+      <obj_property name="label">Waiting Frame Occupied</obj_property>
+   </wvobject>
+</wave_config>
