@@ -10,7 +10,7 @@ module tb_soc;
     reg [159:0] step;
     integer errors = 0;
 
-    // 125 MHz at the board input. The Clock Wizard generates 50 MHz.
+    // 125 MHz at the board input. The Clock Wizard generates the SoC clock.
     always #4 clk = ~clk;
 
     soc dut (
@@ -21,7 +21,10 @@ module tb_soc;
         .i_btn1(1'b0),
         .i_btn3(btn3),
 
-        .o_led()
+        .o_led(),
+        .o_i2s_bck(),
+        .o_i2s_lrck(),
+        .o_i2s_din()
     );
 
     always @(*) begin
@@ -41,7 +44,7 @@ module tb_soc;
     end
 
     // RAM Write is already qualified by the decoder. Word index 0xFE is byte address 0x3F8.
-    always @(posedge dut.clk_50mhz) begin
+    always @(posedge dut.soc_clk) begin
         if (!rst && dut.ram_write === 1'b1 && dut._alu_out[9:2] === 8'hFE) begin
             checkpoint = dut._wdata;
             if (checkpoint !== expected_checkpoint) begin

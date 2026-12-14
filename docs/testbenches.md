@@ -8,7 +8,7 @@ e a ROM conservam a instrução. O CPU grava o dado da RAM e avança no
 flanco de conclusão. LD0 acompanha diretamente o botão de reset: `o_led[0] = i_rst`.
 O pedido de reset é `reset_request = i_rst | ~clock_locked`. No `soc.v`, dois
 flip-flops (`reset_stage1` e `reset_stage2`) ativam o reset imediatamente e
-sincronizam a libertação com dois flancos de subida de `clk_50mhz`. A saída
+sincronizam a libertação com dois flancos de subida de `soc_clk`. A saída
 `reset_stage2` é `soc_reset`, usado pelo CPU e pelas duas memórias. Ambos os
 estágios têm o atributo `ASYNC_REG`. O Clock Wizard recebe diretamente `i_rst`.
 

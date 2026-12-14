@@ -11,6 +11,7 @@
 module soc #(
     // Board bitstream: "/home/igor/Documents/Vivado_Projects/G7_MIPS32/Assembly/soc_board_demo.mem"
     // SoC timing test: "/home/igor/Documents/Vivado_Projects/G7_MIPS32/Assembly/soc_test.mem"
+    // I2S sine test: "/home/igor/Documents/Vivado_Projects/G7_MIPS32/Assembly/i2s_sine.mem"
     parameter MEM_INIT_FILE = "/home/igor/Documents/Vivado_Projects/G7_MIPS32/Assembly/soc_board_demo.mem"
 ) (
     // Board clock and reset
@@ -23,15 +24,20 @@ module soc #(
     input  wire        i_btn3,        // IRQ source 3
 
     // Board outputs
-    output wire [3:0]  o_led          // LD0 reset, LD3-LD1 program output
+    output wire [3:0]  o_led,         // LD0 reset, LD3-LD1 program output
+
+    // I2S transmitter outputs
+    output wire        o_i2s_bck,
+    output wire        o_i2s_lrck,
+    output wire        o_i2s_din
     );
 
-    wire clk_50mhz;
+    wire soc_clk;
     wire clock_locked;
 
     clk_wiz_0 u_clock (
         .clk_in1(i_clk),
-        .clk_out1(clk_50mhz),
+        .clk_out1(soc_clk),
         .reset(i_rst),
         .locked(clock_locked)
     );
@@ -48,7 +54,7 @@ module soc #(
         .RST_ACTIVE_HIGH(1)
     ) u_reset_sync (
         .src_arst(reset_request),
-        .dest_clk(clk_50mhz),
+        .dest_clk(soc_clk),
         .dest_arst(soc_reset)
     );
 
@@ -73,6 +79,10 @@ module soc #(
     wire        demo_write;
     wire [7:0]  mmio_offset;
 
+    wire        i2s_read;
+    wire        i2s_write;
+    wire [31:0] i2s_rdata;
+
     wire        irq_read;
     wire        irq_write;
     wire [31:0] irq_rdata;
@@ -83,7 +93,7 @@ module soc #(
     wire [31:0] irq_return_pc;
 
     data_bus u_data_bus (
-        .i_clk(clk_50mhz),
+        .i_clk(soc_clk),
         .i_rst(soc_reset),
 
         .i_addr(_alu_out),
@@ -92,8 +102,7 @@ module soc #(
 
         .i_ram_rdata(ram_rdata),
         .i_irq_rdata(irq_rdata),
-        // The I2S page is reserved until the peripheral is connected.
-        .i_i2s_rdata(32'b0),
+        .i_i2s_rdata(i2s_rdata),
         .i_extra_rdata(demo_rdata),
 
         .o_rdata(_rdata),
@@ -104,10 +113,25 @@ module soc #(
         .o_mmio_offset(mmio_offset),
         .o_irq_re(irq_read),
         .o_irq_we(irq_write),
-        .o_i2s_re(),
-        .o_i2s_we(),
+        .o_i2s_re(i2s_read),
+        .o_i2s_we(i2s_write),
         .o_extra_re(demo_read),
         .o_extra_we(demo_write)
+    );
+
+    I2S u_i2s (
+        .i_clk(soc_clk),
+        .i_rst(soc_reset),
+
+        .i_offset(mmio_offset),
+        .i_re(i2s_read),
+        .i_we(i2s_write),
+        .i_wdata(_wdata),
+        .o_rdata(i2s_rdata),
+
+        .o_bck(o_i2s_bck),
+        .o_lrck(o_i2s_lrck),
+        .o_din(o_i2s_din)
     );
 
     // Synchronize the physical button to the SoC clock before detecting a press.
@@ -122,12 +146,12 @@ module soc #(
     ) u_btn3_sync (
         .src_clk(1'b0),
         .src_in(i_btn3 && !soc_reset),
-        .dest_clk(clk_50mhz),
+        .dest_clk(soc_clk),
         .dest_out(btn3_synchronized)
     );
 
     // Keep the synchronized button value from the previous clock cycle.
-    always @(posedge clk_50mhz) begin
+    always @(posedge soc_clk) begin
         if (soc_reset)
             btn3_previous <= 1'b0;
         else
@@ -138,7 +162,7 @@ module soc #(
     wire btn3_pressed_pulse = !soc_reset && btn3_synchronized && !btn3_previous;
 
     interrupt_controller u_irq (
-        .i_clk(clk_50mhz),
+        .i_clk(soc_clk),
         .i_rst(soc_reset),
 
         // Bit 3 carries the BTN3 press pulse to IRQ3.
@@ -161,7 +185,7 @@ module soc #(
     );
 
     board_demo_io u_demo_io (
-        .i_clk(clk_50mhz),
+        .i_clk(soc_clk),
         .i_rst(soc_reset),
 
         .i_sw(i_sw),
@@ -181,7 +205,7 @@ module soc #(
     instruction_memory #(
         .MEM_INIT_FILE(MEM_INIT_FILE)
     ) u_imem(
-        .i_clk(clk_50mhz),
+        .i_clk(soc_clk),
         .i_rst(soc_reset),
 
         .i_en(_imem_en),
@@ -191,7 +215,7 @@ module soc #(
     );
 
     data_memory u_dmem(
-        .i_clk(clk_50mhz),
+        .i_clk(soc_clk),
         .i_rst(soc_reset),
         .i_en(_en),
 
@@ -204,7 +228,7 @@ module soc #(
     );
 
     cpu u_cpu(
-        .i_clk(clk_50mhz),
+        .i_clk(soc_clk),
         .i_rst(soc_reset),
         .i_en(_en),
 

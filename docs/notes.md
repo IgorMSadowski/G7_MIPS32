@@ -24,10 +24,10 @@ usa [Assembly/test.mem](../Assembly/test.mem). LD0 acompanha diretamente o botã
 físico: `o_led[0] = i_rst`. Não indica resultados do programa.
 O pedido de reset é `reset_request = i_rst | ~clock_locked`. No `soc.v`, dois
 flip-flops (`reset_stage1` e `reset_stage2`) ativam o reset imediatamente e
-sincronizam a libertação com dois flancos de subida de `clk_50mhz`. A saída
+sincronizam a libertação com dois flancos de subida de `soc_clk`. A saída
 `reset_stage2` é `soc_reset`, usado pelo CPU e pelas duas memórias. Ambos os
 estágios têm o atributo `ASYNC_REG`. O Clock Wizard recebe diretamente `i_rst`.
-O clock externo é 125 MHz; o Clock Wizard gera os 50 MHz internos.
+O clock externo é 125 MHz; o Clock Wizard gera o clock do SoC a aproximadamente 49,156 MHz.
 
 ## 2.1. Waveform e simulação com atrasos
 
@@ -35,12 +35,12 @@ Usa `soc / tb_soc` para estudar a execução na simulação comportamental.
 O teste gera clock de 8 ns e mantém reset durante 25 flancos de subida.
 Depois usa `wait (dut.soc_reset === 1'b0)` para esperar pelo clock pronto e
 pela libertação do reset interno. Observa mais 50 flancos de subida de
-`dut.clk_50mhz`, espera 1 ns e termina. Não tem contador de erros nem declara PASS.
+`dut.soc_clk`, espera 1 ns e termina. Não tem contador de erros nem declara PASS.
 Guarda a waveform e fecha a simulação antes de iniciar outra.
 
 Esta versão usa caminhos internos do RTL para a espera. Para uma simulação
 com atrasos, os estímulos têm de ser compatíveis com a netlist gerada; não
-assumas que `dut.soc_reset` ou `dut.clk_50mhz` mantêm os mesmos nomes após síntese.
+assumas que `dut.soc_reset` ou `dut.soc_clk` mantêm os mesmos nomes após síntese.
 Não existe um teste automático dedicado de timing nesta base. O LED só segue
 reset, pelo que é necessário confirmar que CPU e memórias foram preservados
 antes de interpretar resultados de timing como resultados do processador.

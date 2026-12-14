@@ -1,0 +1,122 @@
+`timescale 1ns / 1ps
+
+module tb_i2s;
+    reg clk = 1'b0;
+    reg rst = 1'b1;
+    reg [7:0] offset = 8'h00;
+    reg write_enable = 1'b0;
+    reg [31:0] write_data = 32'b0;
+    wire bck;
+    wire lrck;
+    wire din;
+
+    reg [1:0] frame_number = 0;
+    reg [3:0] bit_number = 0;
+    reg left_msb = 1'b0;
+    reg right_msb = 1'b0;
+    reg [15:0] left_word = 16'b0;
+    reg [15:0] right_word = 16'b0;
+    reg [31:0] received_frame = 32'b0;
+    reg [31:0] expected_frame;
+    integer frame;
+    integer serial_bit;
+
+    // Approximate the 49.156 MHz SoC clock to the nearest picosecond per half-period.
+    always #10.172 clk = ~clk;
+
+    I2S dut (
+        .i_clk(clk),
+        .i_rst(rst),
+        .i_offset(offset),
+        .i_re(1'b0),
+        .i_we(write_enable),
+        .i_wdata(write_data),
+        .o_rdata(),
+        .o_bck(bck),
+        .o_lrck(lrck),
+        .o_din(din)
+    );
+
+    initial begin
+        @(posedge clk);
+        #1;
+        rst = 0;
+
+        // Queue frame 1 before turning playback on.
+        offset = 8'h00;
+        write_data = 32'h1111_1111;
+        write_enable = 1;
+        @(posedge clk);
+        #1;
+        offset = 8'h08;
+        write_data = 32'h0000_0001;
+        @(posedge clk);
+        #1;
+        write_enable = 0;
+
+        // Once frame 1 starts, queue frame 2.
+        @(negedge lrck);
+        #1;
+        offset = 8'h00;
+        write_data = 32'h2222_2222;
+        write_enable = 1;
+        @(posedge clk);
+        #1;
+        write_enable = 0;
+
+        // Use different left and right words in frame 3.
+        @(negedge lrck);
+        #1;
+        write_data = 32'h3333_CCCC;
+        write_enable = 1;
+        @(posedge clk);
+        #1;
+        write_enable = 0;
+    end
+
+    initial begin
+        // LRCK changes one bit before the new channel's MSB.
+        // On startup, skip the first rising BCK edge after LRCK goes low.
+        @(negedge lrck);
+        @(posedge bck);
+
+        for (frame = 1; frame <= 3; frame = frame + 1) begin
+            for (serial_bit = 0; serial_bit < 32; serial_bit = serial_bit + 1) begin
+                @(posedge bck);
+                frame_number = frame;
+                bit_number = 15 - (serial_bit % 16);
+                left_msb = serial_bit == 0;
+                right_msb = serial_bit == 16;
+                received_frame = {received_frame[30:0], din};
+
+                // LRCK switches on the LSB of the channel still being sent.
+                if (lrck !== (serial_bit >= 15 && serial_bit < 31))
+                    $fatal(1, "Frame %0d, serial bit %0d: wrong LRCK", frame, serial_bit);
+
+                if (serial_bit == 15)
+                    left_word = received_frame[15:0];
+                if (serial_bit == 31)
+                    right_word = received_frame[15:0];
+            end
+
+            case (frame)
+                1: expected_frame = 32'h1111_1111;
+                2: expected_frame = 32'h2222_2222;
+                3: expected_frame = 32'h3333_CCCC;
+            endcase
+
+            if (received_frame !== expected_frame)
+                $fatal(1, "Frame %0d: expected %h, received %h", frame, expected_frame, received_frame);
+            $display("Frame %0d: left = %h, right = %h", frame, left_word, right_word);
+        end
+
+        $display("PASS: I2S frames and one-bit LRCK delay");
+        $finish;
+    end
+
+    initial begin
+        #70000;
+        $fatal(1, "Timed out waiting for the I2S frames");
+    end
+
+endmodule

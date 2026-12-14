@@ -37,11 +37,11 @@
       <obj_property name="ObjectShortName">rst</obj_property>
       <obj_property name="label">Board Reset</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_soc/dut/clk_50mhz" type="logic">
+   <wvobject fp_name="/tb_soc/dut/soc_clk" type="logic">
       <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">clk_50mhz</obj_property>
-      <obj_property name="ObjectShortName">clk_50mhz</obj_property>
-      <obj_property name="label">SoC Clock (50 MHz)</obj_property>
+      <obj_property name="ElementShortName">soc_clk</obj_property>
+      <obj_property name="ObjectShortName">soc_clk</obj_property>
+      <obj_property name="label">SoC Clock</obj_property>
    </wvobject>
    <wvobject fp_name="/tb_soc/dut/soc_reset" type="logic">
       <obj_property name="DisplayName">label</obj_property>

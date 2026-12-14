@@ -1,7 +1,7 @@
 # Fill data RAM with one period of the sine wave, then play it on repeat.
 # Each word has a signed 16-bit left sample and a zero right sample.
 # Table addresses: 0x00000100 to 0x000001BC.
-# SW0 off plays left. SW0 on swaps to the right with ROTR.
+# SW0 off plays left. SW0 on moves the sample to the right with 16 one-bit shifts.
 # I2S MMIO: sample write at 0x10000300, ready bit 0 at 0x10000304.
 
 load_samples:                   # 0x000
@@ -108,25 +108,36 @@ load_samples:                   # 0x000
 playback:                       # 0x180
     lui  $t4, 0x1000           # 0x180: MMIO base = 0x10000000
     addi $t5, $zero, 1         # 0x184: Mask for SW0 and I2S ready
+    addi $t7, $zero, 0         # 0x188: Playback has not started yet
 
-restart:                        # 0x188
-    addi $t0, $zero, 0x0100    # 0x188: First sample in data RAM
-    addi $t1, $zero, 48        # 0x18C: Samples remaining
+restart:                        # 0x18C
+    addi $t0, $zero, 0x0100    # 0x18C: First sample in data RAM
+    addi $t1, $zero, 48        # 0x190: Samples remaining
 
-next_sample:                    # 0x190
-    lw   $t2, 0($t0)           # 0x190: Read one stereo word from RAM
-    lw   $t3, 0x0100($t4)      # 0x194: Read the GPIO switches
-    and  $t3, $t3, $t5         # 0x198: Keep SW0
-    beq  $t3, $zero, wait_ready # 0x19C: SW0 off, branch to 0x1A4
-    rotr $t2, $t2, 16          # 0x1A0: Swap the two 16-bit channels
+next_sample:                    # 0x194
+    lw   $t2, 0($t0)           # 0x194: Read one stereo word from RAM
+    lw   $t3, 0x0100($t4)      # 0x198: Read the GPIO switches
+    and  $t3, $t3, $t5         # 0x19C: Keep SW0
+    beq  $t3, $zero, wait_ready # 0x1A0: SW0 off, branch to 0x1B4
+    addi $t6, $zero, 16        # 0x1A4: Number of one-bit shifts to move the sample right
 
-wait_ready:                     # 0x1A4
-    lw   $t3, 0x0304($t4)      # 0x1A4: Read I2S status
-    and  $t3, $t3, $t5         # 0x1A8: Keep the ready bit
-    beq  $t3, $zero, wait_ready # 0x1AC: Queue full, branch to 0x1A4
-    sw   $t2, 0x0300($t4)      # 0x1B0: Queue the stereo word
+move_right:                     # 0x1A8
+    srl  $t2, $t2, 1           # 0x1A8: Move the sample one bit toward the right channel
+    addi $t6, $t6, -1          # 0x1AC: Count one shift
+    bne  $t6, $zero, move_right # 0x1B0: Repeat until all 16 bits have moved / target 0x1A8
 
-    addi $t0, $t0, 4           # 0x1B4: Next RAM word
-    addi $t1, $t1, -1          # 0x1B8: One fewer sample to send
-    bgtz $t1, next_sample      # 0x1BC: More samples, branch to 0x190
-    j    restart               # 0x1C0: Loop playback from 0x188
+wait_ready:                     # 0x1B4
+    lw   $t3, 0x0304($t4)      # 0x1B4: Read I2S status
+    and  $t3, $t3, $t5         # 0x1B8: Keep the ready bit
+    beq  $t3, $zero, wait_ready # 0x1BC: Queue full, branch to 0x1B4
+    sw   $t2, 0x0300($t4)      # 0x1C0: Queue the stereo word
+
+    bne  $t7, $zero, advance   # 0x1C4: Playback already started / target 0x1D0
+    sw   $t5, 0x0308($t4)      # 0x1C8: Enable I2S after queuing the first sample
+    addi $t7, $zero, 1         # 0x1CC: Remember that playback has started
+
+advance:                        # 0x1D0
+    addi $t0, $t0, 4           # 0x1D0: Next RAM word
+    addi $t1, $t1, -1          # 0x1D4: One fewer sample to send
+    bgtz $t1, next_sample      # 0x1D8: More samples, branch to 0x194
+    j    restart               # 0x1DC: Loop playback from 0x18C
