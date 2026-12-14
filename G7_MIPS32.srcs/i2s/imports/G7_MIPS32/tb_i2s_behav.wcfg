@@ -11,18 +11,31 @@
    </db_ref_list>
    <zoom_setting>
       <ZoomStartTime time="0.000 ns" />
-      <ZoomEndTime time="64000.000 ns" />
-      <Cursor1Time time="11500.000 ns" />
+      <ZoomEndTime time="1600.000 ns" />
+      <Cursor1Time time="132.236 ns" />
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="202" />
-      <ValueColumnWidth column_width="140" />
+      <ValueColumnWidth column_width="238" />
    </column_width_setting>
-   <WVObjectSize size="16" />
+   <WVObjectSize size="24" />
    <wvobject fp_name="divider_serial" type="divider">
-      <obj_property name="label">I2S SERIAL OUTPUT</obj_property>
+      <obj_property name="label">I2S PINS AND TX SHIFT</obj_property>
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="BkColor">#E0FFFF</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/phase" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">phase[63:0]</obj_property>
+      <obj_property name="ObjectShortName">phase[63:0]</obj_property>
+      <obj_property name="Radix">ASCIIRADIX</obj_property>
+      <obj_property name="label">Test Phase</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/dut/playback_enable" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">playback_enable</obj_property>
+      <obj_property name="ObjectShortName">playback_enable</obj_property>
+      <obj_property name="label">CONTROL[0] Playback Enable</obj_property>
    </wvobject>
    <wvobject fp_name="/tb_i2s/bck" type="logic">
       <obj_property name="DisplayName">label</obj_property>
@@ -34,16 +47,23 @@
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">lrck</obj_property>
       <obj_property name="ObjectShortName">lrck</obj_property>
-      <obj_property name="label">LRCK (0 Left / 1 Right)</obj_property>
+      <obj_property name="label">WCLK / LRCK (Word Select)</obj_property>
    </wvobject>
    <wvobject fp_name="/tb_i2s/din" type="logic">
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="ElementShortName">din</obj_property>
       <obj_property name="ObjectShortName">din</obj_property>
-      <obj_property name="label">DIN (MSB First)</obj_property>
+      <obj_property name="label">DIN / SD (MSB First)</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/dut/shift_register" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">shift_register[31:0]</obj_property>
+      <obj_property name="ObjectShortName">shift_register[31:0]</obj_property>
+      <obj_property name="Radix">BINARYRADIX</obj_property>
+      <obj_property name="label">TX Shift Register (32 bits)</obj_property>
    </wvobject>
    <wvobject fp_name="divider_decode" type="divider">
-      <obj_property name="label">DECODED AT BCK RISING EDGE</obj_property>
+      <obj_property name="label">RECEIVER VIEW (BCK RISING EDGE)</obj_property>
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="BkColor">#E0FFFF</obj_property>
    </wvobject>
@@ -72,6 +92,13 @@
       <obj_property name="ObjectShortName">bit_number[3:0]</obj_property>
       <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
       <obj_property name="label">Channel Bit (15 to 0)</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/channel_bits" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">channel_bits[15:0]</obj_property>
+      <obj_property name="ObjectShortName">channel_bits[15:0]</obj_property>
+      <obj_property name="Radix">BINARYRADIX</obj_property>
+      <obj_property name="label">Channel Bits from DIN</obj_property>
    </wvobject>
    <wvobject fp_name="/tb_i2s/left_word" type="array">
       <obj_property name="DisplayName">label</obj_property>

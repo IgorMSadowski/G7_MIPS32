@@ -14,6 +14,8 @@ module tb_i2s;
     wire din;
 
     reg [1:0] frame_number = 0;
+    wire [63:0] phase = (frame_number != 0) ? "FRAMES  " :
+                        dut.playback_enable ? "SILENCE " : "IDLE    ";
     reg [3:0] bit_number = 0;
     reg left_msb = 1'b0;
     reg right_msb = 1'b0;
@@ -46,14 +48,46 @@ module tb_i2s;
         #1;
         rst = 0;
 
-        // Queue frame 1 before turning playback on.
-        offset = 8'h00;
-        write_data = 32'h1111_1111;
+        // Keep playback off with an explicit write to CONTROL.
+        offset = 8'h08;
+        write_data = 32'h0000_0000;
         write_enable = 1;
         @(posedge clk);
         #1;
+        write_enable = 0;
+
+        // Leave four idle edges between the CONTROL writes, about 100 ns apart.
+        repeat (4) begin
+            @(posedge clk);
+            #1;
+            if ({bck, lrck, din} !== 3'b010)
+                $fatal(1, "Expected BCK=0, WCLK=1 and DIN=0 while off");
+        end
+
+        // Turn playback on with no frames queued.
         offset = 8'h08;
         write_data = 32'h0000_0001;
+        write_enable = 1;
+        @(posedge clk);
+        #1;
+        write_enable = 0;
+
+        // STATUS is ready even though playback is already enabled.
+        offset = 8'h04;
+        read_enable = 1;
+        @(posedge clk);
+        #1;
+        if (status_ready !== 1'b1)
+            $fatal(1, "Expected STATUS ready with an empty slot");
+        read_enable = 0;
+
+        // Let the left channel send silence. Queue frame 1 when WCLK
+        // announces the right channel of the same silent frame.
+        @(posedge lrck);
+        #1;
+        offset = 8'h00;
+        write_data = 32'h1111_1111;
+        write_enable = 1;
         @(posedge clk);
         #1;
         write_enable = 0;
@@ -98,7 +132,7 @@ module tb_i2s;
         @(negedge lrck);
         @(posedge bck);
 
-        for (frame = 1; frame <= 3; frame = frame + 1) begin
+        for (frame = 0; frame <= 3; frame = frame + 1) begin
             for (serial_bit = 0; serial_bit < 32; serial_bit = serial_bit + 1) begin
                 @(posedge bck);
                 frame_number = frame;
@@ -122,6 +156,7 @@ module tb_i2s;
             end
 
             case (frame)
+                0: expected_frame = 32'h0000_0000;
                 1: expected_frame = 32'h1111_1111;
                 2: expected_frame = 32'h2222_2222;
                 3: expected_frame = 32'h3333_CCCC;
@@ -129,15 +164,18 @@ module tb_i2s;
 
             if ({left_word, right_word} !== expected_frame)
                 $fatal(1, "Frame %0d: expected %h, received %h", frame, expected_frame, {left_word, right_word});
-            $display("Frame %0d: left = %h, right = %h", frame, left_word, right_word);
+            if (frame == 0)
+                $display("Empty playback: left = %h, right = %h", left_word, right_word);
+            else
+                $display("Frame %0d: left = %h, right = %h", frame, left_word, right_word);
         end
 
-        $display("PASS: I2S frames, STATUS polling and one-bit LRCK delay");
+        $display("PASS: I2S idle, empty playback, three frames, STATUS polling and one-bit LRCK delay");
         $finish;
     end
 
     initial begin
-        #70000;
+        #100000;
         $fatal(1, "Timed out waiting for the I2S frames");
     end
 

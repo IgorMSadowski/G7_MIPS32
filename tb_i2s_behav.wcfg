@@ -11,18 +11,31 @@
    </db_ref_list>
    <zoom_setting>
       <ZoomStartTime time="0.000 ns" />
-      <ZoomEndTime time="23000.000 ns" />
-      <Cursor1Time time="11117.996 ns" />
+      <ZoomEndTime time="1600.000 ns" />
+      <Cursor1Time time="132.236 ns" />
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="202" />
       <ValueColumnWidth column_width="238" />
    </column_width_setting>
-   <WVObjectSize size="22" />
+   <WVObjectSize size="24" />
    <wvobject fp_name="divider_serial" type="divider">
       <obj_property name="label">I2S PINS AND TX SHIFT</obj_property>
       <obj_property name="DisplayName">label</obj_property>
       <obj_property name="BkColor">#E0FFFF</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/phase" type="array">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">phase[63:0]</obj_property>
+      <obj_property name="ObjectShortName">phase[63:0]</obj_property>
+      <obj_property name="Radix">ASCIIRADIX</obj_property>
+      <obj_property name="label">Test Phase</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_i2s/dut/playback_enable" type="logic">
+      <obj_property name="DisplayName">label</obj_property>
+      <obj_property name="ElementShortName">playback_enable</obj_property>
+      <obj_property name="ObjectShortName">playback_enable</obj_property>
+      <obj_property name="label">CONTROL[0] Playback Enable</obj_property>
    </wvobject>
    <wvobject fp_name="/tb_i2s/bck" type="logic">
       <obj_property name="DisplayName">label</obj_property>
