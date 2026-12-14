@@ -4,8 +4,11 @@ module tb_i2s;
     reg clk = 1'b0;
     reg rst = 1'b1;
     reg [7:0] offset = 8'h00;
+    reg read_enable = 1'b0;
     reg write_enable = 1'b0;
     reg [31:0] write_data = 32'b0;
+    wire [31:0] read_data;
+    wire status_ready = read_data[0];
     wire bck;
     wire lrck;
     wire din;
@@ -18,6 +21,7 @@ module tb_i2s;
     reg [15:0] right_word = 16'b0;
     reg [31:0] received_frame = 32'b0;
     reg [31:0] expected_frame;
+    integer next_frame;
     integer frame;
     integer serial_bit;
 
@@ -28,10 +32,10 @@ module tb_i2s;
         .i_clk(clk),
         .i_rst(rst),
         .i_offset(offset),
-        .i_re(1'b0),
+        .i_re(read_enable),
         .i_we(write_enable),
         .i_wdata(write_data),
-        .o_rdata(),
+        .o_rdata(read_data),
         .o_bck(bck),
         .o_lrck(lrck),
         .o_din(din)
@@ -54,24 +58,38 @@ module tb_i2s;
         #1;
         write_enable = 0;
 
-        // Once frame 1 starts, queue frame 2.
-        @(negedge lrck);
-        #1;
-        offset = 8'h00;
-        write_data = 32'h2222_2222;
-        write_enable = 1;
-        @(posedge clk);
-        #1;
-        write_enable = 0;
+        for (next_frame = 2; next_frame <= 3; next_frame = next_frame + 1) begin
+            // Read STATUS at 0x10000304. Bit 0 is high when the waiting slot is free.
+            offset = 8'h04;
+            read_enable = 1;
+            @(posedge clk);
+            #1;
+            if (status_ready !== 1'b0)
+                $fatal(1, "The waiting slot should be full before frame %0d", next_frame);
 
-        // Use different left and right words in frame 3.
-        @(negedge lrck);
-        #1;
-        write_data = 32'h3333_CCCC;
-        write_enable = 1;
-        @(posedge clk);
-        #1;
-        write_enable = 0;
+            while (status_ready !== 1'b1) begin
+                @(posedge clk);
+                #1;
+            end
+            read_enable = 0;
+
+            // Wait two BCK edges so the previous frame is visibly transmitting.
+            repeat (2) @(posedge bck);
+            #1;
+            if (frame_number != next_frame - 1)
+                $fatal(1, "Frame %0d was not queued during the previous frame", next_frame);
+
+            // Write the next word to TX_DATA at 0x10000300.
+            offset = 8'h00;
+            if (next_frame == 2)
+                write_data = 32'h2222_2222;
+            else
+                write_data = 32'h3333_CCCC;
+            write_enable = 1;
+            @(posedge clk);
+            #1;
+            write_enable = 0;
+        end
     end
 
     initial begin
@@ -110,7 +128,7 @@ module tb_i2s;
             $display("Frame %0d: left = %h, right = %h", frame, left_word, right_word);
         end
 
-        $display("PASS: I2S frames and one-bit LRCK delay");
+        $display("PASS: I2S frames, STATUS polling and one-bit LRCK delay");
         $finish;
     end
 
